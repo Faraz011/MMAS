@@ -1,0 +1,230 @@
+================================================================================
+MMAS PIPELINE OUTPUT GUIDE
+================================================================================
+
+After running the full pipeline, all results are automatically saved in a 
+timestamped directory with the following structure:
+
+================================================================================
+OUTPUT DIRECTORY STRUCTURE
+================================================================================
+
+pipeline_results/
+  └── [TIMESTAMP]_[DATE]_[TIME]/              (e.g., 20260326_055821)
+      ├── SUMMARY.json                        Master index of all outputs
+      ├── metrics/                            Evaluation & analysis metrics
+      │   ├── evaluation_metrics.json          Pearson r, CCC, RMSE scores
+      │   └── ablation_results.json            Acoustic vs Symbolic vs Fusion
+      ├── plots/                              Generated charts & visualizations
+      │   ├── teacher_training_loss.png        MLP training convergence (50k)
+      │   ├── student_training_loss.png        TCN+KD training convergence (35k)
+      │   ├── timeseries_arousal.png           Ground truth vs predictions
+      │   ├── metrics_summary.png              Bar chart of all metrics
+      │   └── ablation_comparison.png          Acoustic/Symbolic/Fusion bars
+      ├── reports/                            Human-readable summaries
+      │   └── clinical_report.txt              Emotion profile & clinical notes
+      └── models/                             Trained PyTorch model weights
+          ├── teacher_mlp.pt                   50-epoch trained teacher (Optional)
+          └── student_tcn.pt                   35-epoch trained student (Optional)
+
+================================================================================
+HOW TO ACCESS RESULTS
+================================================================================
+
+1. **LATEST RESULTS** (Most Recent Run):
+   
+   Location: pipeline_results/[LATEST_TIMESTAMP]/
+   
+   Open in File Explorer:
+   C:\Users\Faraz\MMAS\pipeline_results\
+   
+   Then open the folder with the most recent timestamp.
+
+2. **QUICK RESULTS SUMMARY**:
+   
+   File: pipeline_results/[TIMESTAMP]/SUMMARY.json
+   
+   Contains:
+   - Timestamp of run
+   - File count in each category
+   - List of all generated files
+
+3. **EVALUATION METRICS**:
+   
+   Files: 
+   - metrics/evaluation_metrics.json  (Pearson r, CCC, RMSE)
+   - metrics/ablation_results.json    (Ablation study results)
+   
+   Open with:
+   - Text Editor: Notepad, VS Code, etc.
+   - Python: `import json; json.load(open('file.json'))`
+
+4. **VISUALIZATIONS & CHARTS**:
+   
+   Files: plots/*.png
+   
+   Include:
+   - teacher_training_loss.png       How teacher MLP loss decreased
+   - student_training_loss.png       How student TCN loss improved with KD
+   - timeseries_arousal.png          Predictions overlaid on ground truth
+   - metrics_summary.png             Bar chart of Pearson, CCC, RMSE scores
+   - ablation_comparison.png         Which modality (acoustic/symbolic/fusion) performs better
+   
+   Open with:
+   - Windows Image Viewer
+   - Any image editor
+   - Web browser
+
+5. **CLINICAL REPORT**:
+   
+   File: reports/clinical_report.txt
+   
+   Contains:
+   - Average arousal/valence/tension scores
+   - Risk level assessment
+   - Emotional tone summary
+   - Clinical recommendations
+   
+   Open with:
+   - Notepad
+   - VS Code
+   - Any text editor
+
+6. **TRAINED MODELS** (If saved):
+   
+   Files: models/*.pt
+   
+   Load with Python:
+   ```python
+   import torch
+   model = torch.load('teacher_mlp.pt')
+   model.load_state_dict(torch.load('teacher_mlp.pt'))
+   ```
+
+================================================================================
+KEY OUTPUTS EXPLAINED
+================================================================================
+
+METRICS (JSON files):
+
+  evaluation_metrics.json:
+  - Pearson r:    Correlation between predictions and ground truth (-1 to 1)
+  - Spearman ρ:   Rank-based correlation
+  - CCC:          Concordance Correlation Coefficient (agreement metric)
+  - RMSE:         Root Mean Squared Error (lower is better)
+  
+  Example values:
+  {
+    "evaluation_metrics": {
+      "Pearson r": -0.1200,      ← Negative means inverse correlation (needs tuning)
+      "Spearman rho": -0.1508,
+      "CCC": -0.0060,            ← Close to 0 suggests poor performance (expected for first run)
+      "RMSE": 0.3922             ← Error magnitude
+    }
+  }
+
+VISUALIZATIONS (PNG files):
+
+  teacher_training_loss.png:
+  - Shows loss decreasing as teacher trains
+  - Y-axis: MSE Loss (lower is better)
+  - X-axis: Epoch (0-50)
+  - Expected: Smooth downward curve or plateau
+
+  student_training_loss.png:
+  - Shows combined MSE + KL divergence loss
+  - Y-axis: Total KD Loss
+  - X-axis: Epoch (0-35)
+  - Expected: Sharp initial drop, then gradual convergence
+
+  metrics_summary.png:
+  - Bar chart comparing all evaluation metrics
+  - Visual way to see which metric is highest
+
+  timeseries_arousal.png:
+  - Overlays model predictions on ground truth
+  - Blue line: MMAS predictions
+  - Orange line: Ground truth
+  - Closeness = better predictions
+
+REPORTS (Text file):
+
+  clinical_report.txt:
+  - Detailed breakdown of emotion values
+  - Arousal mean, std deviation
+  - Valence assessment
+  - Clinical recommendations
+  - Human-readable format
+
+================================================================================
+NEXT STEPS AFTER RUNNING PIPELINE
+================================================================================
+
+1. **Review Metrics**:
+   Open metrics/evaluation_metrics.json
+   Check if Pearson r, CCC, RMSE are acceptable (>0.7 for good performance)
+
+2. **Visualize Performance**:
+   Open plots/ folder
+   Look at timeseries_arousal.png to see prediction quality visually
+   Compare teacher_training_loss.png vs student_training_loss.png
+
+3. **Understand Ablation**:
+   Open metrics/ablation_results.json
+   See which features (acoustic vs symbolic) matter more
+   Guides feature selection for model improvement
+
+4. **Read Clinical Report**:
+   Open reports/clinical_report.txt
+   Understand the high-level emotion profile
+   See clinical recommendations
+
+5. **Tune & Retrain**:
+   If metrics are low (<0.6), modify:
+   - run_full_pipeline.py lines 371-411 (Teacher parameters)
+   - run_full_pipeline.py lines 438-469 (Student parameters)
+   Then re-run: python run_full_pipeline.py
+
+================================================================================
+EXAMPLE COMMAND TO VIEW LATEST RESULTS
+================================================================================
+
+# List all pipeline runs (newest first):
+Get-ChildItem -Path "pipeline_results" -Directory | Sort-Object -Property LastWriteTime -Descending
+
+# Navigate to latest:
+cd "pipeline_results\20260326_055900"
+
+# View metrics:
+cat metrics\evaluation_metrics.json
+
+# View files:
+Get-ChildItem -Recurse
+
+# Open in File Explorer:
+Invoke-Item "C:\Users\Faraz\MMAS\pipeline_results\20260326_055900"
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Q: Where are the outputs?
+A: Check: C:\Users\Faraz\MMAS\pipeline_results\
+   Each pipeline run creates a folder with timestamp (YYYYMMDD_HHMMSS)
+
+Q: Metrics show negative correlation?
+A: Normal for early training! Models need more epochs or tuning.
+   Try increasing epochs in run_full_pipeline.py (lines 371, 440)
+
+Q: Can't open PNG files?
+A: Right-click → Open with → Windows Image Viewer
+   Or install: Paint.NET, IrfanView, etc.
+
+Q: JSON file is too large?
+A: Open with VS Code (better formatting than Notepad)
+
+Q: Models not saving?
+A: Uncomment save_model calls in run_full_pipeline.py, Step 8 and 9
+
+================================================================================
+EOF

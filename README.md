@@ -1,66 +1,170 @@
 # Multimodal Music Analysis System (MMAS)
 
-[![Research Grade](https://img.shields.io/badge/Research-Standard-blue.svg)](#)
-[![Architecture](https://img.shields.io/badge/Architecture-Hybrid%20Acoustic%2Bsymbolic-green.svg)](#)
-[![Status](https://img.shields.io/badge/Status-Active-success.svg)](#)
-[![License](https://img.shields.io/badge/License-Apache2.0-yellow.svg)](LICENSE)
+A comprehensive **multimodal music analysis framework** combining:
 
-A research-grade, hybrid architecture for **acoustic + symbolic** music analysis, integrating deep learning with multivariate statistical modeling.
-
----
-
-## 📋 Table of Contents
-- [Project Overview](#project-overview)
-- [System Architecture](#system-architecture)
-- [Core Modules](#core-modules)
-  - [1. Reconstruction Engine](#1-reconstruction-engine)
-  - [2. Acoustic Analysis](#2-acoustic-analysis)
-  - [3. Symbolic Analysis](#3-symbolic-analysis)
-  - [4. Multimodal Fusion](#4-multimodal-fusion)
-  - [5. Multivariate Statistical Core](#5-multivariate-statistical-core)
-- [Reports & Outputs](#reports--outputs)
-- [Technology Stack](#technology-stack)
-- [Installation & Usage](#installation--usage)
-- [Citation](#citation)
+- **Two Datasets**: DEAM, PMEmo2019 (with EmoMusic support)
+- **Two Feature Branches**: Acoustic (MERT + OpenSMILE) and Symbolic (MIDI-based)
+- **Multiple Fusion Strategies**: LDA (linear), TCN + Cross-Attention (neural), variants with ablations
+- **Clinical Integration**: Temporal segmentation, safety alerts, learned recommendations
+- **Publication-Ready Outputs**: Text and HTML reports with visualizations
 
 ---
 
-## 🔍 Project Overview
+## 🏗 Project Structure
 
-The **Multimodal Music Analysis System (MMAS)** is a modular, high-performance framework designed to bridge the "Semantic Gap" in Music Information Retrieval (MIR). Unlike traditional systems that rely solely on audio *or* symbolic data, MMAS processes both simultaneously.
-
-**Key Capabilities:**
-- **Dual-Path Processing:** Analyzes raw audio waveforms and reconstructed symbolic notation in parallel.
-- **Explainable AI:** Uses multivariate statistics to transform "black-box" neural embeddings into interpretative mathematical models.
-- **Research-Ready:** Outputs publication-grade data including correlation matrices, PCA loading plots, and statistically validated regression models.
+```
+src/mmas/
+├── __init__.py                 # Main API exports
+├── api.py                      # MMAS class facade
+├── ARCHITECTURE.md             # Detailed architecture documentation
+│
+├── config.py                   # Configuration dataclasses
+├── exceptions.py               # Custom exception types
+├── models.py                   # Dataclasses (MMASPaths, MMASScope, etc.)
+│
+├── data/                       # Dataset loading & resolution
+│   ├── deam.py                # DEAM (Dynamic Emotion Analysis in Music)
+│   ├── pmemo2019.py           # PMEmo2019 dataset
+│   └── emomusic.py            # EmoMusic dataset
+│
+├── features/                   # Feature extraction pipeline
+│   ├── acoustic/              # Branch A: Acoustic features
+│   │   ├── mert.py            # MERT frozen embeddings (PRIMARY)
+│   │   ├── opensmile.py       # Hand-crafted OpenSMILE features (ALTERNATIVE)
+│   │   └── mfcc.py            # MFCC delta + vocal presence (ADDITION)
+│   │
+│   ├── symbolic/              # Branch B: Symbolic features (from MIDI)
+│   │   ├── midi.py            # Note density extraction with caching
+│   │   ├── harmonic.py        # Mode ratio + dissonance score
+│   │   ├── rhythm.py          # Beat entropy + tempo variance
+│   │   ├── melodic.py         # Pitch trajectory analysis
+│   │   └── chroma.py          # Chroma-based harmonic features
+│   │
+│   └── preprocessing.py       # Normalization, standardization, splits
+│
+├── fusion/                     # Multimodal fusion & alignment
+│   ├── temporal_alignment.py  # IOT offset, resampling
+│   └── feature_fusion.py      # Acoustic + Symbolic fusion orchestration
+│
+├── models/                     # Machine learning models
+│   ├── lda.py                 # Fisher LDA (linear baseline, fully interpretable)
+│   ├── teacher.py             # Teacher network for knowledge distillation
+│   └── student/               # Neural fusion architectures
+│       ├── tcn.py             # TCN blocks + cross-attention + variants
+│       └── distillation.py    # Teacher-student KD training
+│
+├── analysis/                   # Evaluation & validation
+│   ├── validation.py          # Baseline comparison (MFCC-SVM)
+│   ├── metrics.py             # Pearson r, Spearman ρ, CCC, RMSE
+│   ├── ablation.py            # Acoustic vs Symbolic vs Full fusion
+│   └── lda_analysis.py        # Feature weight interpretation
+│
+├── clinical/                   # Clinical analysis & recommendations
+│   ├── segmentation.py        # Temporal section detection
+│   ├── recommendation.py      # Learned clinical classifier
+│   └── alerts.py              # High-tension / abrupt-transition alerts
+│
+└── reporting/                  # Output formatting
+    ├── text_report.py         # Text clinical reports
+    ├── html_report.py         # Interactive HTML cards
+    └── visualizations.py      # Radar charts, waveform overlays
+```
 
 ---
 
-## 🏗 System Architecture
+## 🔍 Key Features
 
-The system implements a **Y-Architecture** (Late Fusion Topology), ensuring robustness against noise in either domain.
+### Two Audio Emotion Datasets
 
-```mermaid
-graph TD
-    Input[<b>Input: Audio File</b><br/>.wav / .mp3 / .mp4] --> Trans[<b>Module 1: Reconstruction</b><br/>Audio-to-MIDI Transcription]
-    
-    subgraph "Branch A: Acoustic Analysis"
-    Trans --> DSP[<b>Signal Processing</b><br/>Librosa / Spectral Features]
-    Trans --> MERT[<b>Deep Embeddings</b><br/>MERT Transformer]
-    end
-    
+| Dataset       | Songs | Duration     | Annotations                | Use Case                           |
+| ------------- | ----- | ------------ | -------------------------- | ---------------------------------- |
+| **DEAM**      | 1,802 | 45 mins each | Per-second Arousal/Valence | Primary training target            |
+| **PMEmo2019** | 794   | Variable     | Frame-level A/V            | Cross-validation, teacher training |
+| **EmoMusic**  | ~728  | Variable     | Annotations                | Optional auxiliary dataset         |
+
+### Two Feature Branches
+
+#### **Branch A: Acoustic Analysis**
+
+Extracts features directly from audio waveform:
+
+- **MERT Embeddings** (Primary): 24-dim frozen transformer representations + norm + delta
+- **OpenSMILE** (Alternative): ~25 hand-crafted spectral/timbral features
+- **MFCC Delta**: Rate of timbral change + vocal presence proxy
+
+**Why MERT?** Frozen large-scale music pretraining > handcrafted features, reproducible.
+
+#### **Branch B: Symbolic Analysis**
+
+Analyzes MIDI-reconstructed music structure:
+
+- **Note Density**: Notes-per-second per 0.5s window
+- **Harmonic Features**: Major/minor tonality (mode ratio), harmonic tension (dissonance score)
+- **Rhythmic Features**: Beat regularity (entropy), tempo stability (BPM variance)
+- **Melodic Features**: Pitch trajectory (mean, slope, range) → emotional direction
+- **Chroma Harmony**: Tonality weight & key clarity (Krumhansl-Schmuckler profiles)
+
+**Why symbolic?** Music harmony is invisible to acoustic processing alone.
+
+### Multiple Fusion Architectures
+
+#### 1. **LDA (Linear Baseline)**
+
+- Per-target: Arousal, Valence, Tension
+- GroupKFold cross-validation (no song leakage)
+- Fully interpretable feature weights
+- Normalized to 0-100 index
+- **Interpretation**: Top-5 discriminative features listed per target
+
+#### 2. **TCN + Cross-Attention (Neural Fusion)**
+
+- Two separate TCN encoders (acoustic & symbolic)
+- Acoustic → Symbolic attention (query → key/value)
+- Multi-task: simultaneous A/V/T prediction
+- Teacher-Student knowledge distillation
+- MC Dropout for uncertainty calibration
+
+#### 3. **Ablation Variants** (For Statistical Validation)
+
+- **Without Knowledge Distillation**: Pure cross-attention, no teacher supervisio
+- **Acoustic-Only**: Removes symbolic branch (validates necessity)
+- **Concatenation Baseline**: Early fusion instead of cross-attention
+- **Full MMAS**: All components enabled
+
+### Three Emotion Dimensions
+
+| Dimension   | Features                  | Method               | Interpretation                     |
+| ----------- | ------------------------- | -------------------- | ---------------------------------- |
+| **Arousal** | 40+ (acoustic + symbolic) | LDA + Neural         | Energy level (0=calm, 100=intense) |
+| **Valence** | ~30 (acoustic only)\*     | LDA (symbolic hurts) | Happiness (0=sad, 100=happy)       |
+| **Tension** | 40+ (acoustic + symbolic) | LDA + Neural         | Complexity (0=relaxed, 100=tense)  |
+
+\*Note: Harmonic features dominate valence; we use acoustic-only to avoid multicollinearity.
+
+### Clinical Analysis
+
+- **Temporal Segmentation**: Detects Intro/Verse/Chorus/Outro via multimodal novelty
+- **Safety Alerts**: High-tension segments, abrupt transitions
+- **Clinical Classifier**: Learned model for suitability recommendations
+- **Uncertainty Quantification**: MC Dropout confidence intervals on all predictions
+
+---
+
+## 🚀 Installation & Usage
+
     subgraph "Branch B: Symbolic Analysis"
     Trans --> MIDI[<b>MIDI Event Parsing</b>]
     MIDI --> BERT[<b>Language Modeling</b><br/>MusicBERT]
     MIDI --> GNN[<b>Music Theory Graph</b><br/>Harmonic Entropy/Tension]
     end
-    
+
     DSP & MERT & BERT & GNN --> Fusion[<b>Module 4: Multimodal Fusion</b><br/>Cross-Attention Network]
-    
+
     Fusion --> Stat[<b>Module 5: Statistical Core</b><br/>PCA, Regression, Correlation]
-    
+
     Stat --> Output[<b>Module 6: Report Generation</b><br/>JSON Data + PDF Visuals]
-```
+
+````
 ## 🧩 Core Modules
 ### 1. Reconstruction Engine
 Objective: High-fidelity Audio-to-Symbolic conversion.
@@ -120,27 +224,91 @@ Statistics: Scikit-learn, Statsmodels, SciPy
 
 Visualization: Matplotlib, Seaborn
 
-💻 Installation & Usage
-bash
-# Clone the repository
-git clone https://github.com/yourusername/MMAS.git
+## 💻 Installation & Usage
 
-# Install dependencies
-pip install -r requirements.txt
+## 📁 Project Structure
 
-# Run analysis on a file
-python main.py --input "data/sample_audio.wav" --mode research --output_format pdf
-📜 Citation
-If you utilize this architecture in your research, please cite:
+```text
+MMAS/
+├─ pyproject.toml
+├─ src/
+│  └─ mmas/
+│     ├─ __init__.py
+│     ├─ api.py
+│     ├─ cli.py
+│     ├─ config.py
+│     ├─ exceptions.py
+│     ├─ models.py
+│     ├─ data/
+│     │  └─ deam.py
+│     ├─ features/
+│     │  ├─ targets.py
+│     │  └─ symbolic.py
+│     └─ pipeline/
+│        └─ assembly.py
+└─ tests/
+  └─ test_api_smoke.py
+````
+
+Notebook code has been replaced by installable `.py` modules under `src/mmas`.
+
+### Install as a package
+
+```bash
+# Local install from this repository
+pip install .
+
+# Editable mode for development
+pip install -e .
+```
+
+### CLI usage
+
+```bash
+mmas check-paths --deam-root deam_data
+mmas scope --deam-root deam_data --test-mode --test-count 10
+```
+
+After publishing to PyPI, installation will be:
+
+```bash
+pip install mmas
+```
+
+### Python API quick start
+
+```python
+from mmas import MMAS
+
+mmas = MMAS(workspace=".")
+
+# Resolve DEAM paths + load annotation tables
+arousal_df, valence_df, paths = mmas.load_deam_annotations("deam_data")
+
+# Build full/test song scope
+scope = mmas.build_song_scope(arousal_df, valence_df, test_mode=False)
+print(len(scope.selected_songs))
+
+# Standardize any AV dataframe to Arousal/Valence/Tension in [0,1] and [-1,1]
+standardized = mmas.standardize_av_tension(arousal_df)
+```
+
+### Exposed methods
+
+- `MMAS.resolve_deam_paths(deam_root="deam_data")`
+- `MMAS.load_deam_annotations(deam_root="deam_data")`
+- `MMAS.build_song_scope(arousal_df, valence_df, test_mode=False, test_count=10)`
+- `MMAS.standardize_av_tension(df)`
+- `MMAS.get_mert_columns(df)`
+  📜 Citation
+  If you utilize this architecture in your research, please cite:
 
 text
 @misc{MMAS_2026,
-  title={Multimodal Music Analysis System: A Hybrid Acoustic-Symbolic Framework},
-  author={[Author Name]},
-  year={2026},
-  publisher={GitHub},
-  journal={Research Architecture v2.0}
+title={Multimodal Music Analysis System: A Hybrid Acoustic-Symbolic Framework},
+author={[Author Name]},
+year={2026},
+publisher={GitHub},
+journal={Research Architecture v2.0}
 }
 Developed for research in Computational Musicology and Music Information Retrieval (MIR).
-
-
