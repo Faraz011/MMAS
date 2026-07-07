@@ -66,11 +66,70 @@ def _cmd_deam_direct_student(args: argparse.Namespace) -> int:
     return int(completed.returncode)
 
 
+def _bar(value: float, lo: float = 0.0, hi: float = 1.0, width: int = 16) -> str:
+    filled = int(round((value - lo) / (hi - lo) * width))
+    return "█" * max(0, min(width, filled)) + "░" * max(0, width - filled)
+
+
+def _mmss(seconds: float) -> str:
+    return f"{int(seconds // 60)}:{int(seconds % 60):02d}"
+
+
+def _cmd_analyze(args: argparse.Namespace) -> int:
+    import json
+
+    from .tool import analyze
+
+    rc = 0
+    for audio in args.audio:
+        try:
+            result = analyze(audio, bundle_path=args.bundle)
+        except Exception as e:
+            print(f"[ERROR] {audio}: {e}", file=sys.stderr)
+            rc = 1
+            continue
+
+        s = result.summary
+        if args.json:
+            print(json.dumps(result.to_json()))
+        else:
+            print(f"\n  MMAS — {s['file']} ({_mmss(s.get('duration_s', 0))})")
+            print("  " + "─" * 52)
+            print(f"  Arousal   {s['arousal_mean']:.2f}  {_bar(s['arousal_mean'])}")
+            print(f"  Valence   {s['valence_mean']:.2f}  {_bar(s['valence_mean'])}")
+            print(f"  Tension   {s['tension_mean']:+.2f}")
+            print(f"  Quadrant  {s['emotion_quadrant']}")
+            print(f"  Tempo     {s.get('tempo_bpm', '?')} BPM · {s.get('mode', '?')}"
+                  f" (major weight {s.get('major_weight', '?')})")
+            secs = ", ".join(f"S{int(r.section)} {_mmss(r.start_s)}"
+                             for r in result.segments.itertuples())
+            print(f"  Sections  {secs}")
+            print(f"  Alerts    {s['n_alerts']}")
+            for note in result.notes:
+                print(f"  • {note}")
+
+        if not args.no_report:
+            report = result.save_report(args.out)
+            print(f"  Report → {report}")
+    return rc
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="mmas", description="MMAS command line tools")
     parser.add_argument("--workspace", default=".", help="Workspace root path")
 
     sub = parser.add_subparsers(dest="command", required=True)
+
+    analyze_p = sub.add_parser(
+        "analyze",
+        help="Analyze audio file(s): emotion trajectory + full song dissection report",
+    )
+    analyze_p.add_argument("audio", nargs="+", help="Audio file(s): mp3/wav/flac/ogg")
+    analyze_p.add_argument("-o", "--out", default="mmas_out", help="Report output directory")
+    analyze_p.add_argument("--json", action="store_true", help="Print machine-readable JSON")
+    analyze_p.add_argument("--no-report", action="store_true", help="Skip HTML report generation")
+    analyze_p.add_argument("--bundle", default=None, help="Path to mmas_tool_bundle.pt")
+    analyze_p.set_defaults(func=_cmd_analyze)
 
     check_paths = sub.add_parser("check-paths", help="Resolve and print DEAM dataset paths")
     check_paths.add_argument("--deam-root", default="deam_data", help="DEAM root directory")
@@ -104,6 +163,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    # Windows consoles often default to cp1252, which can't render the
+    # summary glyphs; degrade gracefully instead of crashing.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except Exception:
+            pass
     parser = build_parser()
     args = parser.parse_args()
     return args.func(args)
