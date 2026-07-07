@@ -1,0 +1,137 @@
+{
+  "protocol": "joint ['deam', 'pmemo']; shared feature space MERT768-L7 + 10 symbolic; 70/10/20 song split; win 32/4; shape 0.5",
+  "overall": {
+    "Arousal": {
+      "pooled": {
+        "Pearson_r": 0.7972,
+        "Spearman_rho": 0.8026,
+        "CCC": 0.7947,
+        "RMSE": 0.1157
+      },
+      "per_song_dynamic": {
+        "mean_r": 0.314,
+        "median_r": 0.4559,
+        "pct_gt_0.35": 56.4,
+        "n_songs": 456
+      }
+    },
+    "Valence": {
+      "pooled": {
+        "Pearson_r": 0.6783,
+        "Spearman_rho": 0.6881,
+        "CCC": 0.6675,
+        "RMSE": 0.1295
+      },
+      "per_song_dynamic": {
+        "mean_r": 0.2382,
+        "median_r": 0.3139,
+        "pct_gt_0.35": 46.9,
+        "n_songs": 456
+      }
+    },
+    "Tension": {
+      "pooled": {
+        "Pearson_r": 0.5965,
+        "Spearman_rho": 0.5602,
+        "CCC": 0.5168,
+        "RMSE": 0.1535
+      },
+      "per_song_dynamic": {
+        "mean_r": 0.1235,
+        "median_r": 0.1583,
+        "pct_gt_0.35": 37.1,
+        "n_songs": 456
+      }
+    }
+  },
+  "by_dataset": {
+    "DEAM": {
+      "Arousal": {
+        "pooled": {
+          "Pearson_r": 0.7972,
+          "Spearman_rho": 0.8005,
+          "CCC": 0.7951,
+          "RMSE": 0.1138
+        },
+        "per_song_dynamic": {
+          "mean_r": 0.3312,
+          "median_r": 0.474,
+          "pct_gt_0.35": 58.1,
+          "n_songs": 356
+        }
+      },
+      "Valence": {
+        "pooled": {
+          "Pearson_r": 0.6622,
+          "Spearman_rho": 0.6752,
+          "CCC": 0.6494,
+          "RMSE": 0.1255
+        },
+        "per_song_dynamic": {
+          "mean_r": 0.2245,
+          "median_r": 0.2944,
+          "pct_gt_0.35": 46.1,
+          "n_songs": 356
+        }
+      },
+      "Tension": {
+        "pooled": {
+          "Pearson_r": 0.6045,
+          "Spearman_rho": 0.5541,
+          "CCC": 0.5347,
+          "RMSE": 0.1521
+        },
+        "per_song_dynamic": {
+          "mean_r": 0.1233,
+          "median_r": 0.1901,
+          "pct_gt_0.35": 37.9,
+          "n_songs": 356
+        }
+      }
+    },
+    "PMEmo": {
+      "Arousal": {
+        "pooled": {
+          "Pearson_r": 0.77,
+          "Spearman_rho": 0.7906,
+          "CCC": 0.7641,
+          "RMSE": 0.1231
+        },
+        "per_song_dynamic": {
+          "mean_r": 0.2527,
+          "median_r": 0.3445,
+          "pct_gt_0.35": 50.0,
+          "n_songs": 100
+        }
+      },
+      "Valence": {
+        "pooled": {
+          "Pearson_r": 0.7132,
+          "Spearman_rho": 0.7158,
+          "CCC": 0.7035,
+          "RMSE": 0.1441
+        },
+        "per_song_dynamic": {
+          "mean_r": 0.2868,
+          "median_r": 0.3474,
+          "pct_gt_0.35": 50.0,
+          "n_songs": 100
+        }
+      },
+      "Tension": {
+        "pooled": {
+          "Pearson_r": 0.5469,
+          "Spearman_rho": 0.4786,
+          "CCC": 0.409,
+          "RMSE": 0.1586
+        },
+        "per_song_dynamic": {
+          "mean_r": 0.1244,
+          "median_r": 0.0997,
+          "pct_gt_0.35": 34.0,
+          "n_songs": 100
+        }
+      }
+    }
+  }
+}
