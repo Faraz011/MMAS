@@ -251,10 +251,11 @@ def train_student_with_kd(
     optimizer = optim.Adam(student.parameters(), lr=learning_rate, weight_decay=1e-5)
     criterion = nn.MSELoss()
     
-    # Prepare teacher for evaluation
-    teacher_model.eval()
-    for param in teacher_model.parameters():
-        param.requires_grad = False
+    # Prepare teacher for evaluation (if provided)
+    if teacher_model is not None:
+        teacher_model.eval()
+        for param in teacher_model.parameters():
+            param.requires_grad = False
     
     # Create simple dataset
     dataset = TensorDataset(branch_a_t, branch_b_t, y_tensor, teacher_input_t)
