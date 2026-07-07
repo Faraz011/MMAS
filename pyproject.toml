@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Multimodal Music Analysis System (MMAS) Python package"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
 authors = [
   { name = "MMAS Contributors" }
 ]
@@ -19,12 +19,12 @@ dependencies = [
 keywords = ["music", "mmas", "mir", "analysis", "multimodal"]
 classifiers = [
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: Apache Software License",
   "Operating System :: OS Independent"
 ]
 
 [project.urls]
-Homepage = "https://github.com/yourusername/MMAS"
+Homepage = "https://github.com/Faraz011/MMAS"
+Repository = "https://github.com/Faraz011/MMAS"
 
 [project.optional-dependencies]
 symbolic = [
