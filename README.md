@@ -1,314 +1,176 @@
-# Multimodal Music Analysis System (MMAS)
+# MMAS — Multimodal Music Analysis System
 
-A comprehensive **multimodal music analysis framework** combining:
+**Dynamic music emotion analysis and song dissection.** Give MMAS any audio
+file and it returns the song's *emotion trajectory* — arousal, valence, and
+tension over time, with uncertainty — plus a full musical dissection:
+structure, key/mode, rhythm, melody, and dynamics, linked together in one
+self-contained report.
 
-- **Two Datasets**: DEAM, PMEmo2019 (with EmoMusic support)
-- **Two Feature Branches**: Acoustic (MERT + OpenSMILE) and Symbolic (MIDI-based)
-- **Multiple Fusion Strategies**: LDA (linear), TCN + Cross-Attention (neural), variants with ablations
-- **Clinical Integration**: Temporal segmentation, safety alerts, learned recommendations
-- **Publication-Ready Outputs**: Text and HTML reports with visualizations
+```
+$ mmas analyze song.mp3
+
+  MMAS — song.mp3 (0:45)
+  ────────────────────────────────────────────────────
+  Arousal   0.83  █████████████░░░
+  Valence   0.81  █████████████░░░
+  Tension   +0.03
+  Quadrant  Happy-Energetic
+  Tempo     133.9 BPM · major-leaning (major weight 0.504)
+  Sections  S1 0:00, S2 0:37
+  Alerts    1
+  • Arousal peak at 0:32 coincides with note-density surge, loudness rise.
+  Report → mmas_out/song/report.html
+```
+
+Unlike static music-emotion tools (one number per song), MMAS predicts emotion
+**per half-second**, tracking how a song *moves* — the capability that matters
+for music psychology experiments, music-therapy screening, dataset
+pre-annotation, and MIR research.
 
 ---
 
-## 🏗 Project Structure
-
-```
-src/mmas/
-├── __init__.py                 # Main API exports
-├── api.py                      # MMAS class facade
-├── ARCHITECTURE.md             # Detailed architecture documentation
-│
-├── config.py                   # Configuration dataclasses
-├── exceptions.py               # Custom exception types
-├── models.py                   # Dataclasses (MMASPaths, MMASScope, etc.)
-│
-├── data/                       # Dataset loading & resolution
-│   ├── deam.py                # DEAM (Dynamic Emotion Analysis in Music)
-│   ├── pmemo2019.py           # PMEmo2019 dataset
-│   └── emomusic.py            # EmoMusic dataset
-│
-├── features/                   # Feature extraction pipeline
-│   ├── acoustic/              # Branch A: Acoustic features
-│   │   ├── mert.py            # MERT frozen embeddings (PRIMARY)
-│   │   ├── opensmile.py       # Hand-crafted OpenSMILE features (ALTERNATIVE)
-│   │   └── mfcc.py            # MFCC delta + vocal presence (ADDITION)
-│   │
-│   ├── symbolic/              # Branch B: Symbolic features (from MIDI)
-│   │   ├── midi.py            # Note density extraction with caching
-│   │   ├── harmonic.py        # Mode ratio + dissonance score
-│   │   ├── rhythm.py          # Beat entropy + tempo variance
-│   │   ├── melodic.py         # Pitch trajectory analysis
-│   │   └── chroma.py          # Chroma-based harmonic features
-│   │
-│   └── preprocessing.py       # Normalization, standardization, splits
-│
-├── fusion/                     # Multimodal fusion & alignment
-│   ├── temporal_alignment.py  # IOT offset, resampling
-│   └── feature_fusion.py      # Acoustic + Symbolic fusion orchestration
-│
-├── models/                     # Machine learning models
-│   ├── lda.py                 # Fisher LDA (linear baseline, fully interpretable)
-│   ├── teacher.py             # Teacher network for knowledge distillation
-│   └── student/               # Neural fusion architectures
-│       ├── tcn.py             # TCN blocks + cross-attention + variants
-│       └── distillation.py    # Teacher-student KD training
-│
-├── analysis/                   # Evaluation & validation
-│   ├── validation.py          # Baseline comparison (MFCC-SVM)
-│   ├── metrics.py             # Pearson r, Spearman ρ, CCC, RMSE
-│   ├── ablation.py            # Acoustic vs Symbolic vs Full fusion
-│   └── lda_analysis.py        # Feature weight interpretation
-│
-├── clinical/                   # Clinical analysis & recommendations
-│   ├── segmentation.py        # Temporal section detection
-│   ├── recommendation.py      # Learned clinical classifier
-│   └── alerts.py              # High-tension / abrupt-transition alerts
-│
-└── reporting/                  # Output formatting
-    ├── text_report.py         # Text clinical reports
-    ├── html_report.py         # Interactive HTML cards
-    └── visualizations.py      # Radar charts, waveform overlays
-```
-
----
-
-## 🔍 Key Features
-
-### Two Audio Emotion Datasets
-
-| Dataset       | Songs | Duration     | Annotations                | Use Case                           |
-| ------------- | ----- | ------------ | -------------------------- | ---------------------------------- |
-| **DEAM**      | 1,802 | 45 mins each | Per-second Arousal/Valence | Primary training target            |
-| **PMEmo2019** | 794   | Variable     | Frame-level A/V            | Cross-validation, teacher training |
-| **EmoMusic**  | ~728  | Variable     | Annotations                | Optional auxiliary dataset         |
-
-### Two Feature Branches
-
-#### **Branch A: Acoustic Analysis**
-
-Extracts features directly from audio waveform:
-
-- **MERT Embeddings** (Primary): 24-dim frozen transformer representations + norm + delta
-- **OpenSMILE** (Alternative): ~25 hand-crafted spectral/timbral features
-- **MFCC Delta**: Rate of timbral change + vocal presence proxy
-
-**Why MERT?** Frozen large-scale music pretraining > handcrafted features, reproducible.
-
-#### **Branch B: Symbolic Analysis**
-
-Analyzes MIDI-reconstructed music structure:
-
-- **Note Density**: Notes-per-second per 0.5s window
-- **Harmonic Features**: Major/minor tonality (mode ratio), harmonic tension (dissonance score)
-- **Rhythmic Features**: Beat regularity (entropy), tempo stability (BPM variance)
-- **Melodic Features**: Pitch trajectory (mean, slope, range) → emotional direction
-- **Chroma Harmony**: Tonality weight & key clarity (Krumhansl-Schmuckler profiles)
-
-**Why symbolic?** Music harmony is invisible to acoustic processing alone.
-
-### Multiple Fusion Architectures
-
-#### 1. **LDA (Linear Baseline)**
-
-- Per-target: Arousal, Valence, Tension
-- GroupKFold cross-validation (no song leakage)
-- Fully interpretable feature weights
-- Normalized to 0-100 index
-- **Interpretation**: Top-5 discriminative features listed per target
-
-#### 2. **TCN + Cross-Attention (Neural Fusion)**
-
-- Two separate TCN encoders (acoustic & symbolic)
-- Acoustic → Symbolic attention (query → key/value)
-- Multi-task: simultaneous A/V/T prediction
-- Teacher-Student knowledge distillation
-- MC Dropout for uncertainty calibration
-
-#### 3. **Ablation Variants** (For Statistical Validation)
-
-- **Without Knowledge Distillation**: Pure cross-attention, no teacher supervisio
-- **Acoustic-Only**: Removes symbolic branch (validates necessity)
-- **Concatenation Baseline**: Early fusion instead of cross-attention
-- **Full MMAS**: All components enabled
-
-### Three Emotion Dimensions
-
-| Dimension   | Features                  | Method               | Interpretation                     |
-| ----------- | ------------------------- | -------------------- | ---------------------------------- |
-| **Arousal** | 40+ (acoustic + symbolic) | LDA + Neural         | Energy level (0=calm, 100=intense) |
-| **Valence** | ~30 (acoustic only)\*     | LDA (symbolic hurts) | Happiness (0=sad, 100=happy)       |
-| **Tension** | 40+ (acoustic + symbolic) | LDA + Neural         | Complexity (0=relaxed, 100=tense)  |
-
-\*Note: Harmonic features dominate valence; we use acoustic-only to avoid multicollinearity.
-
-### Clinical Analysis
-
-- **Temporal Segmentation**: Detects Intro/Verse/Chorus/Outro via multimodal novelty
-- **Safety Alerts**: High-tension segments, abrupt transitions
-- **Clinical Classifier**: Learned model for suitability recommendations
-- **Uncertainty Quantification**: MC Dropout confidence intervals on all predictions
-
----
-
-## 🚀 Installation & Usage
-
-    subgraph "Branch B: Symbolic Analysis"
-    Trans --> MIDI[<b>MIDI Event Parsing</b>]
-    MIDI --> BERT[<b>Language Modeling</b><br/>MusicBERT]
-    MIDI --> GNN[<b>Music Theory Graph</b><br/>Harmonic Entropy/Tension]
-    end
-
-    DSP & MERT & BERT & GNN --> Fusion[<b>Module 4: Multimodal Fusion</b><br/>Cross-Attention Network]
-
-    Fusion --> Stat[<b>Module 5: Statistical Core</b><br/>PCA, Regression, Correlation]
-
-    Stat --> Output[<b>Module 6: Report Generation</b><br/>JSON Data + PDF Visuals]
-
-````
-## 🧩 Core Modules
-### 1. Reconstruction Engine
-Objective: High-fidelity Audio-to-Symbolic conversion.
-
-Model: MT3 (Multi-Task Multitrack Music Transformer) or Basic Pitch.
-
-Output: Multi-track MIDI (Type 1) preserving polyphony, velocity, and micro-timing.
-
-### 2. Acoustic Analysis
-Objective: Quantify physical and timbral properties.
-
-Deterministic: Spectral Centroid, MFCCs, HPSS (Harmonic-Percussive Separation).
-
-Probabilistic: MERT-v1-330M contextual embeddings for high-level texture representation.
-
-3. Symbolic Analysis
-Objective: Analyze composition, syntax, and musical structure.
-
-Language Modeling: MusicBERT with OctupleMIDI encoding for next-note prediction and surprisal.
-
-Graph Theory: Tonal Tension and Harmonic Entropy calculated via Graph Neural Networks (GNN).
-
-4. Multimodal Fusion
-Objective: Synthesize heterogeneous data.
-
-Mechanism: Cross-Modal Attention Layer aligning MIDI beats with Audio frames.
-
-Result: A unified feature vector encapsulating both the "sound" and the "score."
-
-5. Multivariate Statistical Core
-Objective: Mathematical interpretability and validation.
-
-PCA (Principal Component Analysis): Dimensionality reduction to identify primary musical axes.
-
-Linear Regression: Generates equations ($Y = \beta_0 + \beta_1X_1...$) for predictive modeling.
-
-Correlation Analysis: Pearson/Spearman heatmaps visualizing feature interdependencies.
-
-📊 Reports & Outputs
-The system generates a comprehensive Research Report package:
-
-Output Type	Content Description
-JSON Data	Raw feature vectors, model coefficients, and probability distributions.
-PDF Report	Visual charts, spectral plots, and narrative analysis summaries.
-Heatmaps	Correlation matrices showing relationships between acoustic and symbolic features.
-Equations	Explicit multivariate linear models for target attributes.
-🛠 Technology Stack
-Core: Python 3.9+
-
-Deep Learning: PyTorch, Hugging Face Transformers
-
-Audio Processing: Librosa, Torchaudio, Essentia
-
-Symbolic Processing: PrettyMIDI, Music21, MidiTok
-
-Statistics: Scikit-learn, Statsmodels, SciPy
-
-Visualization: Matplotlib, Seaborn
-
-## 💻 Installation & Usage
-
-## 📁 Project Structure
-
-```text
-MMAS/
-├─ pyproject.toml
-├─ src/
-│  └─ mmas/
-│     ├─ __init__.py
-│     ├─ api.py
-│     ├─ cli.py
-│     ├─ config.py
-│     ├─ exceptions.py
-│     ├─ models.py
-│     ├─ data/
-│     │  └─ deam.py
-│     ├─ features/
-│     │  ├─ targets.py
-│     │  └─ symbolic.py
-│     └─ pipeline/
-│        └─ assembly.py
-└─ tests/
-  └─ test_api_smoke.py
-````
-
-Notebook code has been replaced by installable `.py` modules under `src/mmas`.
-
-### Install as a package
+## Quick start
 
 ```bash
-# Local install from this repository
-pip install .
+git clone https://github.com/Faraz011/MMAS.git
+cd MMAS
+pip install -e ".[tool]"        # torch, transformers, librosa, basic-pitch, matplotlib
 
-# Editable mode for development
-pip install -e .
+mmas analyze path/to/song.mp3   # first run downloads MERT-v1-95M (~380 MB) from HF
 ```
 
-### CLI usage
+The trained model bundle (`mmas_tool_bundle.pt`, 1 MB) ships with the repo.
+GPU is used automatically when available; CPU works (a few seconds per song).
 
-```bash
-mmas check-paths --deam-root deam_data
-mmas scope --deam-root deam_data --test-mode --test-count 10
-```
-
-After publishing to PyPI, installation will be:
-
-```bash
-pip install mmas
-```
-
-### Python API quick start
+### Python / Jupyter
 
 ```python
-from mmas import MMAS
+from mmas.tool import analyze
 
-mmas = MMAS(workspace=".")
+result = analyze("song.mp3")
 
-# Resolve DEAM paths + load annotation tables
-arousal_df, valence_df, paths = mmas.load_deam_annotations("deam_data")
-
-# Build full/test song scope
-scope = mmas.build_song_scope(arousal_df, valence_df, test_mode=False)
-print(len(scope.selected_songs))
-
-# Standardize any AV dataframe to Arousal/Valence/Tension in [0,1] and [-1,1]
-standardized = mmas.standardize_av_tension(arousal_df)
+result.summary              # quadrant, means, tempo, mode, alerts
+result.emotions             # DataFrame: time, arousal, valence, tension (+ uncertainty)
+result.musical              # measured timelines: note density, key, loudness, ...
+result.segments             # heuristic structure with per-section emotion
+result.plot_emotions()      # matplotlib figures, inline in notebooks
+result.save_report("out/")  # self-contained HTML report + JSON + PNGs
 ```
 
-### Exposed methods
+### CLI
 
-- `MMAS.resolve_deam_paths(deam_root="deam_data")`
-- `MMAS.load_deam_annotations(deam_root="deam_data")`
-- `MMAS.build_song_scope(arousal_df, valence_df, test_mode=False, test_count=10)`
-- `MMAS.standardize_av_tension(df)`
-- `MMAS.get_mert_columns(df)`
-  📜 Citation
-  If you utilize this architecture in your research, please cite:
+```bash
+mmas analyze song.mp3 -o reports/     # HTML report + terminal summary
+mmas analyze *.mp3 --json             # batch, machine-readable
+```
 
-text
-@misc{MMAS_2026,
-title={Multimodal Music Analysis System: A Hybrid Acoustic-Symbolic Framework},
-author={[Author Name]},
-year={2026},
-publisher={GitHub},
-journal={Research Architecture v2.0}
+---
+
+## What the report contains
+
+Every section is labeled by its epistemic status — the tool never blurs the
+line between what the model *estimates* and what is directly *measured*:
+
+| Layer | Status | Content |
+|---|---|---|
+| Emotion trajectory | **model estimate · validated** | A/V/T curves with 95% uncertainty bands, emotion-space path |
+| Musical timelines | **measured** | note density, major/minor weight, key clarity, beat entropy, dissonance, loudness, brightness |
+| Transcription | **measured** | Basic Pitch piano roll |
+| Structure & alerts | **heuristic** | section segmentation, tension spikes, abrupt transitions |
+| Observations | linked evidence | e.g. *"arousal peak at 2:38 coincides with note-density surge"* |
+
+## Validated performance
+
+All numbers are **honest**: songs split before any training, metrics computed
+on unseen songs only, reported per dimension. Full protocol, ablations, and
+significance tests in [`experiments/FINAL_RESULTS.md`](experiments/FINAL_RESULTS.md).
+
+**DEAM, song-grouped 5-fold CV (1,764 songs, all out-of-fold):**
+
+| | Pooled r | Pooled CCC | Per-song dynamic r |
+|---|---|---|---|
+| Arousal | 0.819 | 0.818 | 0.363 (59% of songs > 0.35) |
+| Valence | 0.681 | 0.675 | 0.206 |
+
+**Joint DEAM+PMEmo model (the one shipped in the tool), unseen test songs:**
+
+| Test set | Arousal r / CCC | Valence r / CCC |
+|---|---|---|
+| DEAM (356 songs) | 0.797 / 0.795 | 0.662 / 0.649 |
+| PMEmo (100 songs) | 0.770 / 0.764 | 0.713 / 0.704 |
+
+The architecture's contribution is *temporal*: against a linear model on
+identical features, pooled accuracy is tied but within-song emotion tracking
+is ~3× better (paired Wilcoxon over 353 songs, p < 10⁻²⁰, Cohen's d = 0.56).
+
+## How it works
+
+```
+audio ──► MERT-v1-95M (frozen, layer 7) ──► Branch A (768-d, 0.5 s grid) ─┐
+      └─► Basic Pitch MIDI + chroma ──────► Branch B (10 symbolic) ───────┤
+                                                                          ▼
+                        32-frame windows ► BranchTCN ×2 ► cross-attention
+                                         ► per-frame [arousal, valence, tension]
+```
+
+- **Branch A (acoustic):** layer-7 hidden states of MERT-v1-95M — selected by
+  probing all 13 layers against dynamic annotations (middle layers win).
+- **Branch B (symbolic):** note density, mode ratio, dissonance, beat entropy,
+  tempo variance, melodic contour, and Krumhansl–Schmuckler key features —
+  derived from automatic transcription, so no score is needed.
+- **Training:** MSE + a per-window **(1 − CCC) shape loss**. The shape term
+  costs 0.02 pooled correlation and *doubles* within-song tracking
+  (0.20 → 0.36 per-song r) — the key design finding.
+- **Uncertainty:** std of predictions across overlapping windows.
+
+## Repository layout
+
+```
+src/mmas/            the package
+  tool/              analysis tool: engine, dissection, result object, HTML report
+  features/          acoustic + symbolic feature extractors
+  models/            TCN / cross-attention building blocks
+experiments/         research pipeline, evaluation scripts, results, paper docs
+mmas_tool_bundle.pt  trained joint model + preprocessing stats (1 MB)
+```
+
+## Reproducing the research
+
+Everything behind the numbers — feature extraction, the 5-fold CV ablation
+grid, joint training, significance testing — is scripted and indexed in
+[`experiments/README.md`](experiments/README.md). Datasets:
+[DEAM](https://cvml.unige.ch/databases/DEAM/) and
+[PMEmo](https://github.com/HuiZhangDB/PMEmo) (not redistributed here).
+
+## Limitations
+
+- Training data is predominantly **Western popular music**; treat other genres
+  and non-Western traditions with caution (the report footer says so too).
+- Valence tracking (per-song r ≈ 0.21) is weaker than arousal — a known,
+  field-wide gap that we report rather than hide.
+- Structure segmentation and alerts are **heuristics**, not validated clinical
+  instruments. MMAS is a research tool, not a medical device.
+- Transcription quality (Basic Pitch) degrades on dense or heavily percussive
+  mixes, which affects the symbolic timelines.
+
+## Citation
+
+A paper describing the system and its evaluation is under review; until then,
+please cite this repository:
+
+```bibtex
+@software{mmas2026,
+  title  = {MMAS: Multimodal Music Analysis System},
+  author = {Akhtar, Mohammad Faraz and Parashar, Aditya and Jain, Ayush and
+            Gupta, Madhur and Kumar, Ritesh and Chakraborty, Soubhik},
+  year   = {2026},
+  url    = {https://github.com/Faraz011/MMAS}
 }
-Developed for research in Computational Musicology and Music Information Retrieval (MIR).
+```
+
+## License
+
+Apache-2.0. Built on [MERT](https://huggingface.co/m-a-p/MERT-v1-95M),
+[Basic Pitch](https://github.com/spotify/basic-pitch),
+[librosa](https://librosa.org/), and the DEAM and PMEmo datasets — thanks to
+their authors.
