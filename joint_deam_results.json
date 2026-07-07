@@ -1,0 +1,93 @@
+{
+  "protocol": "joint ['deam']; shared feature space MERT768-L7 + 10 symbolic; 70/10/20 song split; win 32/4; shape 0.5",
+  "overall": {
+    "Arousal": {
+      "pooled": {
+        "Pearson_r": 0.8098,
+        "Spearman_rho": 0.806,
+        "CCC": 0.7991,
+        "RMSE": 0.1035
+      },
+      "per_song_dynamic": {
+        "mean_r": 0.3097,
+        "median_r": 0.4208,
+        "pct_gt_0.35": 54.1,
+        "n_songs": 353
+      }
+    },
+    "Valence": {
+      "pooled": {
+        "Pearson_r": 0.6607,
+        "Spearman_rho": 0.684,
+        "CCC": 0.6491,
+        "RMSE": 0.1286
+      },
+      "per_song_dynamic": {
+        "mean_r": 0.2115,
+        "median_r": 0.2758,
+        "pct_gt_0.35": 46.2,
+        "n_songs": 353
+      }
+    },
+    "Tension": {
+      "pooled": {
+        "Pearson_r": 0.6541,
+        "Spearman_rho": 0.5396,
+        "CCC": 0.5975,
+        "RMSE": 0.149
+      },
+      "per_song_dynamic": {
+        "mean_r": 0.0744,
+        "median_r": 0.0545,
+        "pct_gt_0.35": 30.9,
+        "n_songs": 353
+      }
+    }
+  },
+  "by_dataset": {
+    "DEAM": {
+      "Arousal": {
+        "pooled": {
+          "Pearson_r": 0.8098,
+          "Spearman_rho": 0.806,
+          "CCC": 0.7991,
+          "RMSE": 0.1035
+        },
+        "per_song_dynamic": {
+          "mean_r": 0.3097,
+          "median_r": 0.4208,
+          "pct_gt_0.35": 54.1,
+          "n_songs": 353
+        }
+      },
+      "Valence": {
+        "pooled": {
+          "Pearson_r": 0.6607,
+          "Spearman_rho": 0.684,
+          "CCC": 0.6491,
+          "RMSE": 0.1286
+        },
+        "per_song_dynamic": {
+          "mean_r": 0.2115,
+          "median_r": 0.2758,
+          "pct_gt_0.35": 46.2,
+          "n_songs": 353
+        }
+      },
+      "Tension": {
+        "pooled": {
+          "Pearson_r": 0.6541,
+          "Spearman_rho": 0.5396,
+          "CCC": 0.5975,
+          "RMSE": 0.149
+        },
+        "per_song_dynamic": {
+          "mean_r": 0.0744,
+          "median_r": 0.0545,
+          "pct_gt_0.35": 30.9,
+          "n_songs": 353
+        }
+      }
+    }
+  }
+}
