@@ -17,3 +17,13 @@ class MMASScope:
     all_songs: Sequence[int]
     selected_songs: Sequence[int]
     test_mode: bool
+
+
+@dataclass(frozen=True)
+class MMASAnalysisResult:
+    report: str
+    arousal: float
+    valence: float
+    tension: float
+    features: dict[str, float]
+    audio_path: str
