@@ -72,3 +72,6 @@ clinical_labels_template.csv
 *.pkl
 *.npy
 *.npz
+
+# Ship the small trained-model bundle with the repo
+!mmas_tool_bundle.pt
