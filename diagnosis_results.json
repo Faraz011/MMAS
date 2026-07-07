@@ -1,0 +1,180 @@
+{
+  "student_by_domain": {
+    "DEAM": {
+      "Arousal": {
+        "pooled": {
+          "r": 0.737,
+          "CCC": 0.7066,
+          "RMSE": 0.1124,
+          "n": 33790
+        },
+        "song_level": {
+          "r": 0.814,
+          "CCC": 0.758,
+          "RMSE": 0.1006,
+          "n": 359
+        }
+      },
+      "Valence": {
+        "pooled": {
+          "r": 0.5429,
+          "CCC": 0.4617,
+          "RMSE": 0.1382,
+          "n": 33790
+        },
+        "song_level": {
+          "r": 0.6483,
+          "CCC": 0.5136,
+          "RMSE": 0.1215,
+          "n": 359
+        }
+      },
+      "Tension": {
+        "pooled": {
+          "r": 0.5415,
+          "CCC": 0.4667,
+          "RMSE": 0.1362,
+          "n": 33790
+        },
+        "song_level": {
+          "r": 0.6386,
+          "CCC": 0.5223,
+          "RMSE": 0.1163,
+          "n": 359
+        }
+      }
+    },
+    "PMEmo": {
+      "Arousal": {
+        "pooled": {
+          "r": 0.3184,
+          "CCC": 0.298,
+          "RMSE": 0.1805,
+          "n": 11346
+        },
+        "song_level": {
+          "r": 0.3403,
+          "CCC": 0.3136,
+          "RMSE": 0.1798,
+          "n": 148
+        }
+      },
+      "Valence": {
+        "pooled": {
+          "r": 0.1593,
+          "CCC": 0.1441,
+          "RMSE": 0.1734,
+          "n": 11346
+        },
+        "song_level": {
+          "r": 0.1346,
+          "CCC": 0.121,
+          "RMSE": 0.1703,
+          "n": 148
+        }
+      },
+      "Tension": {
+        "pooled": {
+          "r": 0.0342,
+          "CCC": 0.0304,
+          "RMSE": 0.2339,
+          "n": 11346
+        },
+        "song_level": {
+          "r": 0.0395,
+          "CCC": 0.0354,
+          "RMSE": 0.2347,
+          "n": 148
+        }
+      }
+    }
+  },
+  "range_compression": {
+    "Arousal": {
+      "GT_std_across_songs": 0.187,
+      "Pred_std_across_songs": 0.1343
+    },
+    "Valence": {
+      "GT_std_across_songs": 0.1693,
+      "Pred_std_across_songs": 0.1062
+    },
+    "Tension": {
+      "GT_std_across_songs": 0.1669,
+      "Pred_std_across_songs": 0.0945
+    }
+  },
+  "teachers_on_holdout": {
+    "Teacher1_on_DEAM": {
+      "Arousal": 0.8183,
+      "Valence": 0.6973,
+      "Tension": 0.6341
+    },
+    "Teacher1_on_PMEmo": {
+      "Arousal": -0.2824,
+      "Valence": 0.0553,
+      "Tension": -0.0882
+    },
+    "Teacher2_on_DEAM": {
+      "Arousal": 0.0254,
+      "Valence": -0.2613,
+      "Tension": 0.2924
+    },
+    "Teacher2_on_PMEmo": {
+      "Arousal": 0.8697,
+      "Valence": 0.8412,
+      "Tension": 0.8912
+    }
+  },
+  "song_level_linear_probe_r": {
+    "MERT (34)": {
+      "Arousal": 0.2999,
+      "Valence": 0.3203,
+      "Tension": 0.1823
+    },
+    "OpenSMILE-acoustic (52)": {
+      "Arousal": 0.6372,
+      "Valence": 0.5076,
+      "Tension": 0.3261
+    },
+    "Symbolic (10)": {
+      "Arousal": 0.4937,
+      "Valence": 0.3886,
+      "Tension": 0.2067
+    },
+    "Vocal+frametime (2)": {
+      "Arousal": 0.3042,
+      "Valence": 0.2678,
+      "Tension": 0.0383
+    },
+    "ALL (97)": {
+      "Arousal": 0.6834,
+      "Valence": 0.5589,
+      "Tension": 0.3594
+    },
+    "ALL + Domain_ID": {
+      "Arousal": 0.7061,
+      "Valence": 0.5817,
+      "Tension": 0.3599
+    }
+  },
+  "within_song_pred_std": {
+    "mean": 0.0384,
+    "note": "GT within-song std is 0; any within-song prediction variance is noise for this task"
+  },
+  "song_level_probe_per_domain": {
+    "DEAM": {
+      "n_songs": 1767,
+      "Arousal": 0.8143,
+      "Valence": 0.6288,
+      "GT_arousal_std": 0.1681,
+      "GT_valence_std": 0.151
+    },
+    "PMEmo": {
+      "n_songs": 767,
+      "Arousal": 0.3309,
+      "Valence": 0.2097,
+      "GT_arousal_std": 0.1685,
+      "GT_valence_std": 0.1656
+    }
+  }
+}
