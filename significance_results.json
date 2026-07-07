@@ -1,0 +1,28 @@
+{
+  "Arousal": {
+    "n_songs": 353,
+    "mean_per_song_r_student": 0.3441,
+    "mean_per_song_r_ridge": 0.1248,
+    "mean_difference": 0.2193,
+    "bootstrap_95CI_difference": [
+      0.1775,
+      0.26
+    ],
+    "wilcoxon_p": 1.723e-21,
+    "pct_songs_student_better": 74.5,
+    "cohens_d_paired": 0.559
+  },
+  "Valence": {
+    "n_songs": 353,
+    "mean_per_song_r_student": 0.2345,
+    "mean_per_song_r_ridge": 0.0512,
+    "mean_difference": 0.1834,
+    "bootstrap_95CI_difference": [
+      0.1376,
+      0.2281
+    ],
+    "wilcoxon_p": 1.359e-13,
+    "pct_songs_student_better": 68.0,
+    "cohens_d_paired": 0.422
+  }
+}
