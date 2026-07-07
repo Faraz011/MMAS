@@ -1,0 +1,132 @@
+{
+  "layer_0": {
+    "Arousal": {
+      "pooled_r": 0.737,
+      "per_song_mean_r": 0.1164
+    },
+    "Valence": {
+      "pooled_r": 0.5758,
+      "per_song_mean_r": 0.0555
+    }
+  },
+  "layer_1": {
+    "Arousal": {
+      "pooled_r": 0.757,
+      "per_song_mean_r": 0.1254
+    },
+    "Valence": {
+      "pooled_r": 0.6229,
+      "per_song_mean_r": 0.0286
+    }
+  },
+  "layer_2": {
+    "Arousal": {
+      "pooled_r": 0.7663,
+      "per_song_mean_r": 0.1279
+    },
+    "Valence": {
+      "pooled_r": 0.6464,
+      "per_song_mean_r": 0.0384
+    }
+  },
+  "layer_3": {
+    "Arousal": {
+      "pooled_r": 0.7799,
+      "per_song_mean_r": 0.1206
+    },
+    "Valence": {
+      "pooled_r": 0.6517,
+      "per_song_mean_r": 0.0141
+    }
+  },
+  "layer_4": {
+    "Arousal": {
+      "pooled_r": 0.7865,
+      "per_song_mean_r": 0.1158
+    },
+    "Valence": {
+      "pooled_r": 0.6565,
+      "per_song_mean_r": 0.0154
+    }
+  },
+  "layer_5": {
+    "Arousal": {
+      "pooled_r": 0.7796,
+      "per_song_mean_r": 0.1426
+    },
+    "Valence": {
+      "pooled_r": 0.6625,
+      "per_song_mean_r": 0.0149
+    }
+  },
+  "layer_6": {
+    "Arousal": {
+      "pooled_r": 0.7866,
+      "per_song_mean_r": 0.1172
+    },
+    "Valence": {
+      "pooled_r": 0.6757,
+      "per_song_mean_r": 0.0253
+    }
+  },
+  "layer_7": {
+    "Arousal": {
+      "pooled_r": 0.7819,
+      "per_song_mean_r": 0.1303
+    },
+    "Valence": {
+      "pooled_r": 0.6867,
+      "per_song_mean_r": 0.0201
+    }
+  },
+  "layer_8": {
+    "Arousal": {
+      "pooled_r": 0.7762,
+      "per_song_mean_r": 0.1361
+    },
+    "Valence": {
+      "pooled_r": 0.6805,
+      "per_song_mean_r": 0.0229
+    }
+  },
+  "layer_9": {
+    "Arousal": {
+      "pooled_r": 0.7576,
+      "per_song_mean_r": 0.1331
+    },
+    "Valence": {
+      "pooled_r": 0.6537,
+      "per_song_mean_r": 0.0168
+    }
+  },
+  "layer_10": {
+    "Arousal": {
+      "pooled_r": 0.7484,
+      "per_song_mean_r": 0.1164
+    },
+    "Valence": {
+      "pooled_r": 0.6189,
+      "per_song_mean_r": 0.0226
+    }
+  },
+  "layer_11": {
+    "Arousal": {
+      "pooled_r": 0.7439,
+      "per_song_mean_r": 0.1019
+    },
+    "Valence": {
+      "pooled_r": 0.5665,
+      "per_song_mean_r": 0.0124
+    }
+  },
+  "layer_12": {
+    "Arousal": {
+      "pooled_r": 0.7212,
+      "per_song_mean_r": 0.0898
+    },
+    "Valence": {
+      "pooled_r": 0.5409,
+      "per_song_mean_r": 0.0196
+    }
+  }
+}
