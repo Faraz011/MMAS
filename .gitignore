@@ -35,6 +35,29 @@ PMEmo2019/
 mmas_midi_cache/
 *.zip
 
+# Extracted feature stores (regenerable via extract_*.py)
+mert_features/
+mert_features_pmemo/
+pmemo_symbolic_parts/
+*.parquet
+
+# Large regenerable CSVs (annotations extracted from zips, predictions)
+deam_dynamic_arousal.csv
+deam_dynamic_valence.csv
+pmemo_symbolic.csv
+*_test_predictions.csv
+honest_oof_predictions.csv
+
+# Media files
+*.wav
+*.mp3
+*.mp4
+
+# Build / packaging artifacts
+dist/
+build/
+_tmp_testpypi_install/
+
 # Generated images/reports
 *.png
 *.jpg
