@@ -23,6 +23,17 @@ class MMASScope:
     test_mode: bool
 
 
+@dataclass(frozen=True)
+class MMASAnalysisResult:
+    """High-level analysis output for easy MMAS API usage."""
+    report: str
+    arousal: float
+    valence: float
+    tension: float
+    features: dict[str, float]
+    audio_path: str
+
+
 from .lda import fit_lda_per_target
 from .teacher import TeacherMLP, train_teacher_on_dataset
 from .student import (
@@ -34,6 +45,7 @@ from .student import (
 __all__ = [
     'MMASPaths',
     'MMASScope',
+    'MMASAnalysisResult',
     'fit_lda_per_target',
     'TeacherMLP',
     'train_teacher_on_dataset',
