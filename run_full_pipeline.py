@@ -354,6 +354,16 @@ def parse_args():
         default=80,
         help="Epochs for student training (and each grid-search candidate when enabled)",
     )
+    parser.add_argument(
+        "--deam-only",
+        action="store_true",
+        help="Run with DEAM dataset only (skip PMEmo loading and Teacher2 training)",
+    )
+    parser.add_argument(
+        "--direct-student",
+        action="store_true",
+        help="Train student directly on DEAM ground truth (no Teacher1/Teacher2 distillation)",
+    )
     return parser.parse_args()
 
 
@@ -368,13 +378,15 @@ def main(
     student_grid_search: bool = False,
     student_temperature: float = 4.0,
     student_epochs: int = 80,
+    deam_only: bool = False,
+    direct_student: bool = False,
 ):
     # Initialize output manager
     output_manager = PipelineOutputManager(base_dir='pipeline_results')
     print(
         f"[CFG] stage={stage}, force_rebuild={force_rebuild}, max_songs={max_songs}, "
         f"student_grid_search={student_grid_search}, student_temperature={student_temperature}, "
-        f"student_epochs={student_epochs}"
+        f"student_epochs={student_epochs}, deam_only={deam_only}, direct_student={direct_student}"
     )
     
     # ========================================================================
@@ -431,30 +443,33 @@ def main(
     pmemo_df = None
     
     pmemo_target_norm_stats = None
-    try:
-        pmemo_df = load_pmemo2019_annotations(pmemo_root="PMEmo2019")
-        print(f"[OK] PMEmo2019 loaded: {len(pmemo_df)} frames")
-        print(f"  - Shape: {pmemo_df.shape}")
-        print(f"  - Columns: {pmemo_df.columns.tolist()[:10]}...")
+    if deam_only or direct_student:
+        print("[SKIP] PMEmo disabled for DEAM-only/direct-student run.")
+    else:
+        try:
+            pmemo_df = load_pmemo2019_annotations(pmemo_root="PMEmo2019")
+            print(f"[OK] PMEmo2019 loaded: {len(pmemo_df)} frames")
+            print(f"  - Shape: {pmemo_df.shape}")
+            print(f"  - Columns: {pmemo_df.columns.tolist()[:10]}...")
 
-        pmemo_a_col = 'Arousal(std)' if 'Arousal(std)' in pmemo_df.columns else ('Arousal' if 'Arousal' in pmemo_df.columns else None)
-        pmemo_v_col = 'Valence(std)' if 'Valence(std)' in pmemo_df.columns else ('Valence' if 'Valence' in pmemo_df.columns else None)
-        if pmemo_a_col and pmemo_v_col:
-            pmemo_a_vals = pd.to_numeric(pmemo_df[pmemo_a_col], errors='coerce').to_numpy(dtype=float)
-            pmemo_v_vals = pd.to_numeric(pmemo_df[pmemo_v_col], errors='coerce').to_numpy(dtype=float)
-            pmemo_target_norm_stats = {
-                'arousal_min': float(np.nanmin(pmemo_a_vals)),
-                'arousal_max': float(np.nanmax(pmemo_a_vals)),
-                'valence_min': float(np.nanmin(pmemo_v_vals)),
-                'valence_max': float(np.nanmax(pmemo_v_vals)),
-            }
-            print(
-                "  - Global PMEmo normalization stats: "
-                f"Arousal[{pmemo_target_norm_stats['arousal_min']:.3f}, {pmemo_target_norm_stats['arousal_max']:.3f}] "
-                f"Valence[{pmemo_target_norm_stats['valence_min']:.3f}, {pmemo_target_norm_stats['valence_max']:.3f}]"
-            )
-    except Exception as e:
-        print(f"[WARN] PMEmo2019 not found: {e}")
+            pmemo_a_col = 'Arousal(std)' if 'Arousal(std)' in pmemo_df.columns else ('Arousal' if 'Arousal' in pmemo_df.columns else None)
+            pmemo_v_col = 'Valence(std)' if 'Valence(std)' in pmemo_df.columns else ('Valence' if 'Valence' in pmemo_df.columns else None)
+            if pmemo_a_col and pmemo_v_col:
+                pmemo_a_vals = pd.to_numeric(pmemo_df[pmemo_a_col], errors='coerce').to_numpy(dtype=float)
+                pmemo_v_vals = pd.to_numeric(pmemo_df[pmemo_v_col], errors='coerce').to_numpy(dtype=float)
+                pmemo_target_norm_stats = {
+                    'arousal_min': float(np.nanmin(pmemo_a_vals)),
+                    'arousal_max': float(np.nanmax(pmemo_a_vals)),
+                    'valence_min': float(np.nanmin(pmemo_v_vals)),
+                    'valence_max': float(np.nanmax(pmemo_v_vals)),
+                }
+                print(
+                    "  - Global PMEmo normalization stats: "
+                    f"Arousal[{pmemo_target_norm_stats['arousal_min']:.3f}, {pmemo_target_norm_stats['arousal_max']:.3f}] "
+                    f"Valence[{pmemo_target_norm_stats['valence_min']:.3f}, {pmemo_target_norm_stats['valence_max']:.3f}]"
+                )
+        except Exception as e:
+            print(f"[WARN] PMEmo2019 not found: {e}")
     
     # Use DEAM if available, otherwise use PMEmo, otherwise synthetic
     target_norm_stats = None
@@ -845,6 +860,8 @@ def main(
     
     if stage == "extract":
         print("  - Stage is extract-only: skipping Teacher1 training.")
+    elif direct_student:
+        print("  - Direct-student mode: skipping Teacher1 training.")
     elif dataset_source == "DEAM" or dataset_source == "Synthetic":
         print(f"  - Using {dataset_source} data for Teacher1")
         print(f"  - Input: {X.shape[1]} features")
@@ -923,7 +940,9 @@ def main(
 
     pmemo_cache_file = workspace / "pmemo_full_dataset_cache.pkl"
 
-    if pmemo_df is not None or (pmemo_fused_csv_path and pmemo_target_csv_path):
+    if deam_only or direct_student:
+        print("  - DEAM-only/direct-student mode: skipping Teacher2 training.")
+    elif pmemo_df is not None or (pmemo_fused_csv_path and pmemo_target_csv_path):
         pmemo_songs = []
         if pmemo_df is not None:
             if 'musicId' not in pmemo_df.columns and 'song_id' in pmemo_df.columns:
@@ -1270,6 +1289,7 @@ def main(
     
     student_model = None
     student_losses = None
+    student_preds = None
     student_preds_final = None
     student_training_mode = "none"
     
@@ -1284,7 +1304,32 @@ def main(
         and teacher2_input_dim == teacher_input_dim
     )
 
-    if dual_teachers_compatible:
+    if direct_student:
+        print("\n[9] Training student directly on DEAM targets (no Teacher1/Teacher2 KD)...")
+        try:
+            student_model, student_losses, student_preds = train_student_with_kd(
+                branch_a=X[:, :min(61, X.shape[1])],
+                branch_b=X[:, min(61, X.shape[1]):],
+                teacher_model=None,
+                y_dict=y_dict_all,
+                groups=groups,
+                epochs=student_epochs,
+                batch_size=32,
+                learning_rate=0.0003,
+                alpha=0.0,
+                temperature=student_temperature,
+                device='cuda' if torch.cuda.is_available() else 'cpu',
+                verbose=True,
+            )
+            student_preds_final = student_preds
+            student_training_mode = "direct_no_teacher"
+            training_diagnostics['student']['mode'] = "direct_no_teacher"
+            student_val_idx = np.arange(len(student_preds), dtype=int)
+            print(f"[OK] Student trained directly without teachers (final loss: {student_losses[-1]:.6f})")
+        except Exception as e:
+            print(f"[WARN] Direct student training failed: {e}")
+            training_diagnostics['student']['failed'] = True
+    elif dual_teachers_compatible:
         print("\n[9a] Extracting branch features and combining domains...")
         
         # Combine X and X_pmemo
@@ -1543,12 +1588,13 @@ def main(
     
     # === STUDENT OOF EVALUATION ===
     print("\n  Student Model (TCN + Dual Teachers) - OOF Validation Set Predictions:")
-    if 'student_val_idx' in locals() and len(student_val_idx) > 0 and student_preds is not None:
+    student_eval_preds = student_preds if student_preds is not None else student_preds_final
+    if 'student_val_idx' in locals() and len(student_val_idx) > 0 and student_eval_preds is not None:
         if 'y_dict_combined' in locals() and max(student_val_idx) >= len(target_df):
             y_true_student = y_dict_combined['Arousal'][student_val_idx]
         else:
             y_true_student = target_df.iloc[student_val_idx]['Arousal'].values
-        y_pred_student = student_preds[:, 0]  # Arousal is first output
+        y_pred_student = student_eval_preds[:, 0]  # Arousal is first output
         
         # Ensure same length
         min_len = min(len(y_true_student), len(y_pred_student))
@@ -1561,8 +1607,25 @@ def main(
             'CCC': ccc(y_true_student, y_pred_student),
             'RMSE': rmse(y_true_student, y_pred_student),
         }
-        overall_metrics['Student (TCN+DualKD)'] = student_metrics
+        student_metric_key = 'Student (TCN+Direct)' if student_training_mode == 'direct_no_teacher' else 'Student (TCN+DualKD)'
+        overall_metrics[student_metric_key] = student_metrics
         print(f"    Validation set size: {len(y_true_student)} samples")
+        for metric_name, metric_val in student_metrics.items():
+            print(f"    - {metric_name}: {metric_val:.4f}")
+    elif student_eval_preds is not None and len(student_eval_preds) > 0 and len(target_df) > 0:
+        print("    [Note] No explicit OOF index found; evaluating on available student predictions")
+        min_len = min(len(target_df), len(student_eval_preds))
+        y_true_student = target_df['Arousal'].values[:min_len]
+        y_pred_student = student_eval_preds[:min_len, 0]
+        student_metrics = {
+            'Pearson r': pearsonr_safe(y_true_student, y_pred_student),
+            'Spearman rho': spearmanr_safe(y_true_student, y_pred_student),
+            'CCC': ccc(y_true_student, y_pred_student),
+            'RMSE': rmse(y_true_student, y_pred_student),
+        }
+        student_metric_key = 'Student (TCN+Direct)' if student_training_mode == 'direct_no_teacher' else 'Student (TCN+DualKD)'
+        overall_metrics[student_metric_key] = student_metrics
+        print(f"    Evaluation set size: {len(y_true_student)} samples")
         for metric_name, metric_val in student_metrics.items():
             print(f"    - {metric_name}: {metric_val:.4f}")
     else:
@@ -2112,4 +2175,6 @@ if __name__ == "__main__":
         student_grid_search=args.student_grid_search,
         student_temperature=args.student_temperature,
         student_epochs=args.student_epochs,
+        deam_only=args.deam_only,
+        direct_student=args.direct_student,
     )
