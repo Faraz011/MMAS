@@ -1,0 +1,100 @@
+{
+  "protocol": "Honest: trained on 80% of song-groups only, evaluated on held-out 20% (same GroupShuffleSplit rs=42 as original run 20260401_223042)",
+  "config": {
+    "alpha": 0.15,
+    "beta": 0.15,
+    "temperature": 4.0,
+    "epochs": 80,
+    "batch_size": 128,
+    "lr": 0.0003,
+    "final_train_loss": 0.007479140737243943,
+    "epochs_run": 20,
+    "deviation_from_original": "batch_size 128 instead of 32 (CPU time); training stopped at the original run's final training loss (0.0075) instead of fixed 80 epochs; all else identical to run 20260401_223042"
+  },
+  "pooled": {
+    "Arousal": {
+      "Pearson_r": 0.6887701749801636,
+      "Spearman_rho": 0.6853856236828771,
+      "CCC": 0.6638165752810983,
+      "RMSE": 0.13280703127384186,
+      "MAE": 0.09965068846940994,
+      "n_frames": 45136
+    },
+    "Valence": {
+      "Pearson_r": 0.5373581051826477,
+      "Spearman_rho": 0.548210156825319,
+      "CCC": 0.49015610497097745,
+      "RMSE": 0.14785973727703094,
+      "MAE": 0.11869532614946365,
+      "n_frames": 45136
+    },
+    "Tension": {
+      "Pearson_r": 0.35890915989875793,
+      "Spearman_rho": 0.37873617463766085,
+      "CCC": 0.31302529056454814,
+      "RMSE": 0.16625726222991943,
+      "MAE": 0.12157764285802841,
+      "n_frames": 45136
+    }
+  },
+  "per_song": {
+    "note": "UNDEFINED: ground truth is constant within every song (zero within-song variance); per-song dynamic correlation cannot be computed. See song_level for one-value-per-song metrics."
+  },
+  "deam_only_pooled": {
+    "Arousal": {
+      "Pearson_r": 0.7370047569274902,
+      "Spearman_rho": 0.7352459278875981,
+      "CCC": 0.7066380142913397,
+      "RMSE": 0.11236430704593658,
+      "MAE": 0.08706478029489517,
+      "n_frames": 33790
+    },
+    "Valence": {
+      "Pearson_r": 0.5429013967514038,
+      "Spearman_rho": 0.544363990974393,
+      "CCC": 0.4616521946253365,
+      "RMSE": 0.13822172582149506,
+      "MAE": 0.11095888167619705,
+      "n_frames": 33790
+    },
+    "Tension": {
+      "Pearson_r": 0.5415119528770447,
+      "Spearman_rho": 0.5015490151194608,
+      "CCC": 0.466684398365886,
+      "RMSE": 0.13622432947158813,
+      "MAE": 0.10156130790710449,
+      "n_frames": 33790
+    }
+  },
+  "pooled_arousal_only_headline_equivalent": {
+    "Pearson_r": 0.6887701749801636,
+    "Spearman_rho": 0.6853856236828771,
+    "CCC": 0.6638165752810983,
+    "RMSE": 0.13280703127384186,
+    "MAE": 0.09965068846940994,
+    "n_frames": 45136
+  },
+  "song_level": {
+    "Arousal": {
+      "Pearson_r": 0.7245,
+      "Spearman_rho": 0.7272,
+      "CCC": 0.6863,
+      "RMSE": 0.1288,
+      "n_songs": 507
+    },
+    "Valence": {
+      "Pearson_r": 0.5841,
+      "Spearman_rho": 0.6124,
+      "CCC": 0.5254,
+      "RMSE": 0.1376,
+      "n_songs": 507
+    },
+    "Tension": {
+      "Pearson_r": 0.3513,
+      "Spearman_rho": 0.4053,
+      "CCC": 0.3012,
+      "RMSE": 0.1602,
+      "n_songs": 507
+    }
+  }
+}
