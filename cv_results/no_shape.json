@@ -1,0 +1,53 @@
+{
+  "config": {
+    "arch": "full",
+    "Xa_key": "m768",
+    "shape_weight": 0.0
+  },
+  "n_oof_frames": 110188,
+  "n_songs": 1764,
+  "metrics": {
+    "Arousal": {
+      "pooled": {
+        "Pearson_r": 0.843,
+        "Spearman_rho": 0.847,
+        "CCC": 0.8401,
+        "RMSE": 0.0934
+      },
+      "per_song_dynamic": {
+        "mean_r": 0.2036,
+        "median_r": 0.2487,
+        "pct_gt_0.35": 42.3,
+        "n_songs": 1764
+      }
+    },
+    "Valence": {
+      "pooled": {
+        "Pearson_r": 0.7046,
+        "Spearman_rho": 0.7144,
+        "CCC": 0.6888,
+        "RMSE": 0.1147
+      },
+      "per_song_dynamic": {
+        "mean_r": 0.0895,
+        "median_r": 0.1083,
+        "pct_gt_0.35": 32.5,
+        "n_songs": 1764
+      }
+    },
+    "Tension": {
+      "pooled": {
+        "Pearson_r": 0.6247,
+        "Spearman_rho": 0.5641,
+        "CCC": 0.6029,
+        "RMSE": 0.1324
+      },
+      "per_song_dynamic": {
+        "mean_r": 0.0696,
+        "median_r": 0.0828,
+        "pct_gt_0.35": 28.6,
+        "n_songs": 1764
+      }
+    }
+  }
+}
