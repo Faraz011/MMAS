@@ -73,5 +73,6 @@ clinical_labels_template.csv
 *.npy
 *.npz
 
-# Ship the small trained-model bundle with the repo
-!mmas_tool_bundle.pt
+# Ship the small trained-model bundle with the repo (lives inside the package
+# so it is included in the built wheel as package-data)
+!src/mmas/mmas_tool_bundle.pt
