@@ -34,13 +34,25 @@ class MMASAnalysisResult:
     audio_path: str
 
 
-from .lda import fit_lda_per_target
-from .teacher import TeacherMLP, train_teacher_on_dataset
-from .student import (
-    TCNCrossAttentionStudent,
-    train_student_with_kd,
-    predict_student_bundle,
-)
+# Research/training models pull heavy deps (sklearn, torch). Load them lazily so
+# `import mmas` and the inference tool only require what they actually use.
+_LAZY = {
+    "fit_lda_per_target": ".lda",
+    "TeacherMLP": ".teacher",
+    "train_teacher_on_dataset": ".teacher",
+    "TCNCrossAttentionStudent": ".student",
+    "train_student_with_kd": ".student",
+    "predict_student_bundle": ".student",
+}
+
+
+def __getattr__(name):
+    module = _LAZY.get(name)
+    if module is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from importlib import import_module
+    return getattr(import_module(module, __name__), name)
+
 
 __all__ = [
     'MMASPaths',
