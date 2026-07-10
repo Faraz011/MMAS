@@ -5,7 +5,7 @@ needs the Branch A/B standardization statistics computed on its training
 split. This script re-derives them deterministically (same seed/split) and
 writes a single self-contained bundle for the analysis tool.
 
-Output: mmas_tool_bundle.pt
+Output: src/mmas/mmas_tool_bundle.pt (packaged into the wheel)
 """
 
 import time
@@ -107,6 +107,8 @@ bundle = {
     },
 }
 print("[3/3] Saving bundle...")
-torch.save(bundle, "mmas_tool_bundle.pt")
-size = Path("mmas_tool_bundle.pt").stat().st_size / 1e6
-print(f"DONE: mmas_tool_bundle.pt ({size:.1f} MB) in {(time.time()-t0)/60:.1f} min")
+# Lives inside the package so it is picked up as package-data in the wheel.
+out_path = Path(__file__).resolve().parent / "src" / "mmas" / "mmas_tool_bundle.pt"
+torch.save(bundle, out_path)
+size = out_path.stat().st_size / 1e6
+print(f"DONE: {out_path} ({size:.1f} MB) in {(time.time()-t0)/60:.1f} min")
