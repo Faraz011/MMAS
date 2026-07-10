@@ -39,8 +39,9 @@ pip install -e ".[tool]"        # torch, transformers, librosa, basic-pitch, mat
 mmas analyze path/to/song.mp3   # first run downloads MERT-v1-95M (~380 MB) from HF
 ```
 
-The trained model bundle (`mmas_tool_bundle.pt`, 1 MB) ships with the repo.
-GPU is used automatically when available; CPU works (a few seconds per song).
+The trained model bundle (`mmas_tool_bundle.pt`, 1 MB) ships inside the package,
+so it is present after `pip install` — no separate download. GPU is used
+automatically when available; CPU works (a few seconds per song).
 
 ### Python / Jupyter
 
@@ -130,8 +131,8 @@ src/mmas/            the package
   tool/              analysis tool: engine, dissection, result object, HTML report
   features/          acoustic + symbolic feature extractors
   models/            TCN / cross-attention building blocks
+  mmas_tool_bundle.pt  trained joint model + preprocessing stats (1 MB, shipped in the wheel)
 experiments/         research pipeline, evaluation scripts, results, paper docs
-mmas_tool_bundle.pt  trained joint model + preprocessing stats (1 MB)
 ```
 
 ## Reproducing the research
