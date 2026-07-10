@@ -51,6 +51,13 @@ class _JointModel(nn.Module):
 
 
 def _find_bundle(explicit: str | Path | None) -> Path:
+    """Locate the model bundle.
+
+    Resolution order: explicit path → $MMAS_BUNDLE → current dir → repo root →
+    the copy packaged inside the installed `mmas` wheel. The packaged copy is
+    the normal case for `pip install mmas`; the earlier candidates let a
+    developer point at a freshly rebuilt bundle without reinstalling.
+    """
     candidates = []
     if explicit:
         candidates.append(Path(explicit))
@@ -58,6 +65,15 @@ def _find_bundle(explicit: str | Path | None) -> Path:
         candidates.append(Path(os.environ[_BUNDLE_ENV]))
     candidates.append(Path.cwd() / _BUNDLE_NAME)
     candidates.append(Path(__file__).resolve().parents[3] / _BUNDLE_NAME)  # repo root
+    candidates.append(Path(__file__).resolve().parents[1] / _BUNDLE_NAME)  # inside package
+    # Robust lookup for the packaged copy (zip-safe installs, unusual layouts).
+    try:
+        from importlib.resources import files
+        packaged = files("mmas") / _BUNDLE_NAME
+        if packaged.is_file():
+            candidates.append(Path(str(packaged)))
+    except (ModuleNotFoundError, FileNotFoundError, TypeError):
+        pass
     for c in candidates:
         if c.is_file():
             return c
@@ -89,8 +105,22 @@ class MMASEngine:
     # ------------------------------------------------------------- features
     def _load_mert(self):
         if self._mert is None:
+            import sys
+
             from transformers import AutoModel, Wav2Vec2FeatureExtractor
             name = self.config["mert_model"]
+            # First use pulls ~380 MB from Hugging Face into the local HF cache;
+            # subsequent runs load from disk. Tell the user so a long first-run
+            # pause doesn't look like a hang. stderr keeps --json stdout clean.
+            cache_dir = Path.home() / ".cache" / "huggingface" / "hub"
+            cached = cache_dir.glob(f"models--{name.replace('/', '--')}*")
+            if not any(cached):
+                print(f"[MMAS] Downloading acoustic model {name} (~380 MB, first run only) "
+                      "from Hugging Face; this can take a few minutes...",
+                      file=sys.stderr, flush=True)
+            else:
+                print(f"[MMAS] Loading acoustic model {name} from cache...",
+                      file=sys.stderr, flush=True)
             model = AutoModel.from_pretrained(name, trust_remote_code=True)
             model.to(self.device).eval()
             fe = Wav2Vec2FeatureExtractor.from_pretrained(name, trust_remote_code=True)
