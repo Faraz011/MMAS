@@ -50,3 +50,8 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+# Ship the trained joint model + preprocessing stats inside the wheel so
+# `pip install mmas` works without a repo checkout (~1 MB).
+mmas = ["mmas_tool_bundle.pt"]
